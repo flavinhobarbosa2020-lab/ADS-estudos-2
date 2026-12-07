@@ -14,20 +14,18 @@ typedef struct ger{
 
 ger* primeiro;
 
-ger* cria_prim_bloco( int fin, char sit[]){
+ger* cria_prim_bloco(int in, int fin, char sit){
     ger* novo=(ger*)malloc(sizeof(ger)); 
-    if(strcmp(sit,"Ocupado") == 0 || strcmp(sit,"ocupado") == 0){
-        novo->situacao='O';}
-        else{
-            novo->situacao='L';}
+        novo->situacao=sit;
         
         novo->ant=NULL;
         novo->prox=NULL;
-
-        novo->inicio=0;
+        
+        novo->inicio=in;
         novo->ultimo=fin;
         novo->num_no=1;
 
+        primeiro=novo;
         return novo;
     }
 
@@ -35,28 +33,23 @@ ger* adiciona_no(ger* no, int in, int fin){
     ger* novo=(ger*)malloc(sizeof(ger));
     
     if(no){ 
-            if(in== no->ultimo + 1){
                 if(no->situacao == 'O'){
                     novo->situacao='L';}
                 else{
                     novo->situacao='O';}
                 
+                //novo->inicio=no->ultimo+1;
                 novo->inicio=in;
                 novo->ultimo=fin; 
                 novo->num_no=no->num_no+1;
 
                 novo->ant=no;
-                if(no->ant == NULL){
-                    primeiro=no;}
-                no->prox=novo;
+                //if(no->ant == NULL){
+                //    primeiro=no;}
+                novo->prox=no->prox;
                 
-                novo->prox=NULL;
+                no->prox=novo;
                 return novo;
-            }
-            else{
-                printf("\nO  endereco do  bloco deve ser sequencial ao endereco do ultimo bloco do no anterior.");
-                return no;
-            }
     }
     return no;
 }
@@ -67,16 +60,69 @@ void imprimir(ger *gerenciador){
         printf("\nNo: %d \nInicio: %d\nFim: %d\nSituacao: %c\n", gerenciador->num_no, gerenciador->inicio, gerenciador->ultimo, gerenciador->situacao);
         gerenciador=gerenciador->prox;
     }
-    }
+}
 
-void alt_situacao(ger* no, int num_no){
-    int numero_no = 1;
+void criar(int l){
+    ger* gerenciador;
+    char situacao[10], sit; 
+    int fin,in;
+
+    printf("\nSituacao do primeiro no: ");
+
+    scanf("%s", situacao);
+
+    if(strcmp(situacao,"Ocupado") == 0 || strcmp(situacao,"ocupado") == 0 || strcmp(situacao,"o") == 0 || strcmp(situacao,"O") == 0){
+        sit ='O';}
+    else if(strcmp(situacao,"Livre") == 0 || strcmp(situacao,"livre") == 0 || strcmp(situacao,"l") == 0 || strcmp(situacao,"L") == 0){
+        sit='L';}
+    else{
+        printf("\n\nSitucao invalidada.\n\nTente novamente:\n");
+        criar(l);
+        }
+
+    printf("\nPrimeiro bloco do primeiro no: ");
+    scanf("%d", &in);
+    
+    printf("\nUltimo bloco do primeiro no: ");
+    
+    scanf("%d", &fin);
+
+    if(in == 0 && fin > 0 && fin < l){
+        gerenciador = cria_prim_bloco(in, fin, sit);
+
+        while(gerenciador->ultimo < l-1){
+
+            printf("\nPrimeiro bloco do no %d: ", gerenciador->num_no+1); 
+
+            scanf("%d", &in);
+            
+            printf("\nUltimo bloco do no %d: ", gerenciador->num_no+1);
+
+            scanf("%d", &fin);
+
+            if(fin > gerenciador->inicio && fin < l && in == gerenciador->ultimo+1){
+                gerenciador=adiciona_no(gerenciador, in, fin);
+            }
+            else{
+                printf("\nIntervalo invalido.\nTente novamente:\n");
+            }
+        }
+    }
+    else{
+        printf("\nO enderecos invalidos.\n\nTente novamente:\n");
+        criar(l);
+    }
+}
+
+void alterar_blocos(ger* no, int in, int fin){
     ger* aux;
     ger* inicio = no;
-    if(no){
-        while(no){
-            printf("\nNo numero: %d", no->num_no);
-            if(no->num_no == num_no){
+    ger* proxi_no;
+    int numero_no = 1;
+
+    if(no)
+    {while(no){
+        if(no->inicio == in && no->ultimo==fin){
                 if(no->situacao=='O'){
                     no->situacao='L';
                 }else{
@@ -118,66 +164,68 @@ void alt_situacao(ger* no, int num_no){
                 }
                 
             }
-            no=no->prox;
+        else if(in == no->inicio && fin < no->ultimo-1){
+            if(no->ant){
+                no->ant->ultimo = fin;
+                no->inicio = fin+1;
+                break;}
+            else{
+                aux=adiciona_no(no, fin+1, no->ultimo);
+                aux->inicio=fin+1;
+                char sit = no->situacao;
+                no->situacao=aux->situacao;
+                aux->situacao=sit;
+                no->ultimo=fin;
+            }
         }
-        while(inicio){
+        else if(in > no->inicio+1 && fin == no->ultimo){
+            if(no->prox){
+            no->prox->inicio=in;
+            no->ultimo=in-1;
+            break;}
+            else{
+                no->ultimo=in-1;
+                aux=adiciona_no(no, in, fin);
+                break;
+            }
+        }
+        else if(no->inicio+1 < in && fin < no->ultimo-1){
+            proxi_no=no->prox;
+            aux = adiciona_no(no, in, fin);
+            aux = adiciona_no(aux, aux->ultimo+1, no->ultimo);
+            aux->prox=proxi_no;
+            aux->ant->inicio = in;
+            no->prox= aux->ant;
+            no->ultimo=in-1;
+            break;
+        }
+        no=no->prox;
+    }
+    while(inicio){
             inicio->num_no = numero_no;
             inicio=inicio->prox;
-            printf("%d", numero_no);
             numero_no +=1;
         }
-    }
+
 }
-
-void criar(int l){
-    ger* gerenciador;
-    char sit[10]; 
-    int fin, in;
-    printf("\nfoi 1");
-
-    printf("\nSituacao do primeiro no: ");
-    scanf("%9[^\n]", sit);
-    
-    printf("\nfoi 2");
-
-    printf("\nPrimeiro bloco do no:\n");
-    
-    scanf("%d", &in);
-    
-    printf("\nUltimo bloco do no:\n");
-    
-    scanf("%d", &fin);
-
-    printf("\nfoi 3");
-
-    gerenciador = cria_prim_bloco(fin, sit);
-
-    printf("\nfoi 4");
-
-    while(gerenciador->ultimo != l-1){
-
-        printf("\nPrimeiro bloco do no:\n"); 
-
-        scanf("%d", &in);
-        
-        printf("\nUltimo bloco do no:\n");
-
-        scanf("%d", &fin);
-
-        printf("\nfoi 5");
-
-        gerenciador=adiciona_no(gerenciador, in, fin);
-
-        printf("\nfoi 6");
-    }
 }
 
 int main(void){
     ger* gerenciador;
 
-    criar(20);
+    int kBytes;
+
+    printf("\nMemoria disponivel: ");
+
+    scanf("%d", &kBytes);
+
+    criar(kBytes);
+
+    gerenciador=primeiro;
+
+    //alterar_blocos(gerenciador, 8, 11);
     
-    imprimir(primeiro);
+    imprimir(gerenciador);
 
     while(gerenciador){
         ger* aux = gerenciador;
