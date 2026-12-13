@@ -33,15 +33,11 @@ poli* cadastrar_termo(poli* no){
     printf("\nEspoente de Z: ");
     scanf("%d", &espZ);
 
-    printf("\nfoi 1");
-
     polino->coeficiente=coef;
 
     polino->espX=espX;
     polino->espY=espY;
     polino->espZ=espZ;
-
-    printf("\nfoi 2");
 
     if(no!=NULL){
         no->prox=polino;
@@ -49,9 +45,7 @@ poli* cadastrar_termo(poli* no){
     else{
         primeiro=polino;
     }
-
     polino->prox = primeiro;
-    printf("\nfoi 5");
     if(polino)
     {return polino;}
 }

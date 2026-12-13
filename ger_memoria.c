@@ -62,6 +62,15 @@ void imprimir(ger *gerenciador){
     }
 }
 
+void liberar_lista(ger* no){
+    ger* aux;
+    while(no){
+        aux = no->prox;
+        free(no);
+        no = aux;
+    }
+}
+
 void criar(int l){
     ger* gerenciador;
     char situacao[10], sit; 
@@ -209,16 +218,6 @@ void alterar_blocos(ger* no, int in, int fin){
 
 }
 }
-
-void liberar_lista(ger* no){
-    ger* aux;
-    while(no){
-        aux = no->prox;
-        free(no);
-        no = aux;
-    }
-}
-
 int main(){
     int tam_kb, opcao, in, fin;
 
