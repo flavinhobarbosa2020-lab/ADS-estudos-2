@@ -350,14 +350,11 @@ void impressao_expr(poli* polin){
                     coef = -coef;
                 printf("%lld", coef);
             }
-
             impressao_esp(pol, 'x');
             impressao_esp(pol, 'y');
             impressao_esp(pol, 'z');
-
             primeiro = 0;
         }
-
         pol = pol->prox;
 
     }while(pol != polin);
@@ -368,54 +365,175 @@ void impressao_expr(poli* polin){
     printf("\n");
 }
 
+int escolher_polinomio(int n, const char* msg){
+    int cod, c;
 
+    if(n == 0){
+        printf("\nNenhum polinomio cadastrado.\n");
+        return -1;
+    }
+
+    printf("\n%s (1 a %d): ", msg, n);
+    if(scanf("%d", &cod) != 1){
+        while((c = getchar()) != '\n' && c != EOF);
+        printf("\nEntrada invalida.\n");
+        return -1;
+    }
+    if(cod < 1 || cod > n){
+        printf("\nCodigo invalido.\n");
+        return -1;
+    }
+    return cod - 1;
+}
 
 int main(void){
-    poli* lista_inicio[5] = {NULL};
-    poli* polinomio = NULL;
+    poli* lista[MAX];
     int n = 0;
-    char termina[10];
+    int opcao, c;
 
-    while(n < 5){
-        if(n>0){printf("\nCadastrar outro polinomio? (S/N) "); 
-        scanf("%s", termina);
-        printf("%s", termina);
+    do{
+        printf("\nPOLINOMIOS (x, y, z): \n");
+        printf("1 - Cadastrar polinomio\n");
+        printf("2 - Somar dois polinomios\n");
+        printf("3 - Multiplicar dois polinomios\n");
+        printf("4 - Avaliar um polinomio (x, y, z)\n");
+        printf("5 - Imprimir um polinomio\n");
+        printf("6 - Imprimir todos os polinomios\n");
+        printf("7 - Derivada parcial de um polinomio\n");
+        printf("0 - Sair\n");
+        printf("Opcao: ");
 
-        if(strcmp(termina,"N") == 0 || strcmp(termina,"n") == 0){
-            break;}}
+        if(scanf("%d", &opcao) != 1){
+            while((c = getchar()) != '\n' && c != EOF);
+            opcao = -1;
+        }
 
-        printf("\nPolinomio: %d", n+1);
-        lista_inicio[n] = inserir_termo(polinomio);
-        printf("%d", n);
+        switch(opcao){
 
-        n++;
+        case 1: {
+            if(n >= MAX){
+                printf("\nLimite de polinomios atingido.\n");
+                break;
+            }
+            poli* novo = inserir_termo(NULL);
+            guardar(lista, novo, &n);
+            printf("\nPolinomio cadastrado com o codigo %d: ", n);
+            impressao_expr(novo);
+            break;
+        }
+
+        case 2: {
+            int i = escolher_polinomio(n, "Codigo do 1o polinomio");
+            if(i < 0) break;
+            int j = escolher_polinomio(n, "Codigo do 2o polinomio");
+            if(j < 0) break;
+            if(n >= MAX){
+                printf("\nLimite de polinomios atingido.\n");
+                break;
+            }
+
+            poli* res;
+            if(lista[i] == NULL)      res = sem_zeros(lista[j]); /* copia */
+            else if(lista[j] == NULL) res = sem_zeros(lista[i]);
+            else                      res = somar_pol(lista[i], lista[j]);
+
+            guardar(lista, res, &n);
+            printf("\nResultado (codigo %d): ", n);
+            impressao_expr(res);
+            break;
+        }
+
+        case 3: {
+            int i = escolher_polinomio(n, "Codigo do 1o polinomio");
+            if(i < 0) break;
+            int j = escolher_polinomio(n, "Codigo do 2o polinomio");
+            if(j < 0) break;
+            if(n >= MAX){
+                printf("\nLimite de polinomios atingido.\n");
+                break;
+            }
+
+            poli* res = multiplicar(lista[i], lista[j]);
+            guardar(lista, res, &n);
+            printf("\nResultado (codigo %d): ", n);
+            impressao_expr(res);
+            break;
+        }
+
+        case 4: {
+            int i = escolher_polinomio(n, "Codigo do polinomio");
+            if(i < 0) break;
+
+            double x, y, z;
+            printf("Valor de x: ");
+            if(scanf("%lf", &x) != 1){ while((c = getchar()) != '\n' && c != EOF); printf("\nEntrada invalida.\n"); break; }
+            printf("Valor de y: ");
+            if(scanf("%lf", &y) != 1){ while((c = getchar()) != '\n' && c != EOF); printf("\nEntrada invalida.\n"); break; }
+            printf("Valor de z: ");
+            if(scanf("%lf", &z) != 1){ while((c = getchar()) != '\n' && c != EOF); printf("\nEntrada invalida.\n"); break; }
+
+            printf("\nP(%g, %g, %g) = %g\n", x, y, z, avaliar(lista[i], x, y, z));
+            break;
+        }
+
+        case 5: {
+            int i = escolher_polinomio(n, "Codigo do polinomio");
+            if(i < 0) break;
+            printf("\nP%d = ", i + 1);
+            impressao_expr(lista[i]);
+            break;
+        }
+
+        case 6: {
+            if(n == 0){
+                printf("\nNenhum polinomio cadastrado.\n");
+                break;
+            }
+            printf("\n");
+            for(int k = 0; k < n; k++){
+                printf("P%d = ", k + 1);
+                impressao_expr(lista[k]);
+            }
+            break;
+        }
+
+        case 7: {
+            int i = escolher_polinomio(n, "Codigo do polinomio");
+            if(i < 0) break;
+            if(n >= MAX){
+                printf("\nLimite de polinomios atingido.\n");
+                break;
+            }
+
+            char var;
+            printf("Derivar em relacao a qual variavel (x/y/z)? ");
+            scanf(" %c", &var);
+            if(var >= 'A' && var <= 'Z') var = var - 'A' + 'a';
+            if(var != 'x' && var != 'y' && var != 'z'){
+                printf("\nVariavel invalida.\n");
+                break;
+            }
+
+            poli* res = derivar(lista[i], var);
+            guardar(lista, res, &n);
+            printf("\nd/d%c de P%d (codigo %d): ", var, i + 1, n);
+            impressao_expr(res);
+            break;
+        }
+
+        case 0:
+            printf("\nFim!\n");
+            break;
+
+        default:
+            printf("\nOpcao invalida.\n");
+        }
+
+    }while(opcao != 0);
+
+    for(int k = 0; k < n; k++){
+        limpar(lista[k]);
     }
-    
-    lista_impressao(lista_inicio, n);
 
-    //printf("\nSoma:");
-    printf("\nDerivado: \n");
-
-    
-
-    //lista_inicio[0] = somar_pol(lista_inicio[0], lista_inicio[1]);
-
-    impressao_expr(lista_inicio[0]);
-
-
-    //impressao_expr(derivar(lista_inicio[0], 'x'));
-    //impressao_expr(derivar(lista_inicio[0], 'y'));
-    //impressao_expr(derivar(lista_inicio[0], 'z'));
-
-
-    printf("\n%lf\n", avaliar(lista_inicio[0], 2,3,2));
-
-    //impressao_expr(somar_termo(lista_inicio[0], 1,2,3,4));
-
-    //polinomio=somar(lista_inicio[0], lista_inicio[1]);
-
-    //imprimir(somar(lista_inicio[0], lista_inicio[1]));
-
-    for(int a=0; a<n; a++){
-    limpar(lista_inicio[a]);}
+    return 0;
 }

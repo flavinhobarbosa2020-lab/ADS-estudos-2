@@ -210,26 +210,85 @@ void alterar_blocos(ger* no, int in, int fin){
 }
 }
 
-int main(void){
-    ger* gerenciador;
-
-    int kBytes;
-
-    printf("\nMemoria disponivel: ");
-
-    scanf("%d", &kBytes);
-
-    criar(kBytes);
-
-    gerenciador=primeiro;
-
-    //alterar_blocos(gerenciador, 8, 11);
-    
-    imprimir(gerenciador);
-
-    while(gerenciador){
-        ger* aux = gerenciador;
-        gerenciador=gerenciador->prox;
-        free(aux);
+void liberar_lista(ger* no){
+    ger* aux;
+    while(no){
+        aux = no->prox;
+        free(no);
+        no = aux;
     }
+}
+
+int main(){
+    int tam_kb, opcao, in, fin;
+
+    printf("Tamanho da memoria (em blocos de 1 kByte): ");
+    scanf("%d", &tam_kb);
+
+    if(tam_kb <= 1){
+        printf("Tamanho invalido.\n");
+        return 1;
+    }
+
+    primeiro = NULL;
+
+    do{
+        printf("\n===== GERENCIADOR DE MEMORIA =====");
+        printf("\n1 - Cadastrar lista de nos");
+        printf("\n2 - Imprimir lista");
+        printf("\n3 - Mudar situacao de um no inteiro (livre <-> ocupado)");
+        printf("\n4 - Liberar/ocupar parte de um bloco");
+        printf("\n0 - Sair");
+        printf("\nOpcao: ");
+        scanf("%d", &opcao);
+
+        switch(opcao){
+            case 1:
+                if(primeiro){
+                    printf("\nLista ja cadastrada.\n");
+                } else {
+                    criar(tam_kb);
+                }
+                break;
+
+            case 2:
+                if(primeiro) imprimir(primeiro);
+                else printf("\nLista vazia. Cadastre primeiro.\n");
+                break;
+
+            case 3:
+            case 4:
+                if(!primeiro){
+                    printf("\nLista vazia. Cadastre primeiro.\n");
+                    break;
+                }
+                if(opcao == 3)
+                    printf("\nInforme inicio e fim do no que mudou de situacao.");
+                else
+                    printf("\nInforme inicio e fim da parte do bloco a alterar.");
+
+                printf("\nBloco inicial: ");
+                scanf("%d", &in);
+                printf("Bloco final: ");
+                scanf("%d", &fin);
+
+                if(in < 0 || fin >= tam_kb || in > fin){
+                    printf("\nIntervalo invalido.\n");
+                } else {
+                    alterar_blocos(primeiro, in, fin);
+                    imprimir(primeiro);
+                }
+                break;
+
+            case 0:
+                printf("\nEncerrando...\n");
+                break;
+
+            default:
+                printf("\nOpcao invalida.\n");
+        }
+    } while(opcao != 0);
+
+    liberar_lista(primeiro);
+    return 0;
 }
